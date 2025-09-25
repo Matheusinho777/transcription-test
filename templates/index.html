@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Transcription Panel</title>
+    <style>
+        #sugestoes-chat-container {
+            position: fixed;
+            left: 36px;
+            top: 36px;
+            width: 340px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.09);
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+            z-index: 99;
+            border: 1px solid #f1f3f6;
+        }
+        #sugestoes-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 14px 10px 14px;
+            background: #f9fafb;
+        }
+        .sugestao-msg {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 85%;
+            display: inline-block;
+            font-size: 0.97rem;
+            line-height: 1.5;
+            word-break: break-word;
+            background: #e3e7ee;
+            color: #2563eb;
+        }
+        @media (max-width: 900px) {
+            #panel { width: 95%; max-width: 98vw; }
+            #chatbox-container { right: 10px; top: 10px; width: 98vw; max-width: 98vw; }
+            #sugestoes-chat-container { left: 10px; top: 10px; width: 98vw; max-width: 98vw; }
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f7f9fb;
+            margin: 0;
+            padding: 0;
+        }
+        #panel {
+            background: #fff;
+            padding: 32px 28px 24px 28px;
+            margin: 48px auto 0 auto;
+            width: 100%;
+            max-width: 540px;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+        }
+        #panel h2 {
+            margin-top: 0;
+            font-weight: 600;
+            color: #222;
+            font-size: 1.3rem;
+            letter-spacing: 0.01em;
+        }
+        #sugestoes > div {
+            background: #f1f3f6;
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #333;
+            transition: background 0.2s;
+        }
+        #sugestoes > div:hover {
+            background: #e3e7ee;
+        }
+        button {
+            margin: 6px 8px 0 0;
+            padding: 10px 22px;
+            font-size: 1rem;
+            border-radius: 6px;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        button:hover {
+            background: #1749b1;
+        }
+        button.stop {
+            background: #ef4444;
+        }
+        button.stop:hover {
+            background: #b91c1c;
+        }
+        /* Chatbox styles */
+        #chatbox-container {
+            position: fixed;
+            top: 36px;
+            right: 36px;
+            width: 340px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.09);
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+            z-index: 100;
+            border: 1px solid #f1f3f6;
+        }
+        #chatbox-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 14px 10px 14px;
+            border-bottom: 1px solid #f1f3f6;
+            background: #f9fafb;
+        }
+        .chat-msg {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 85%;
+            display: inline-block;
+            font-size: 0.97rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+        .chat-msg.user {
+            background: #2563eb;
+            color: #fff;
+            margin-left: auto;
+            text-align: right;
+        }
+        .chat-msg.bot {
+            background: #f1f3f6;
+            color: #222;
+            margin-right: auto;
+            text-align: left;
+        }
+        #chatbox-form {
+            display: flex;
+            padding: 12px;
+            background: #fff;
+            border-radius: 0 0 10px 10px;
+        }
+        #chatbox-input {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        #chatbox-input:focus {
+            border: 1.5px solid #2563eb;
+        }
+        #chatbox-send {
+            margin-left: 10px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        #chatbox-send:hover {
+            background: #1749b1;
+        }
+        @media (max-width: 900px) {
+            #panel { width: 95%; max-width: 98vw; }
+            #chatbox-container { right: 10px; top: 10px; width: 98vw; max-width: 98vw; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de seleção de bucket -->
+    <div id="bucket-modal" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.18);z-index:999;display:flex;align-items:center;justify-content:center;">
+        <div style="background:#fff;padding:32px 28px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.13);max-width:400px;width:100%;">
+            <h2 style="margin-top:0;">Deseja agregar essa transcrição em alguma outra já existente?</h2>
+            <button id="bucket-no" style="margin-bottom:12px;width:100%;">Não, criar nova transcrição</button>
+            <button id="bucket-yes" style="width:100%;">Sim, agregar a uma existente</button>
+            <div id="bucket-list" style="margin-top:18px;display:none;"></div>
+        </div>
+    </div>
+<div id="panel" style="display:none; position:sticky; top:0px; z-index:101; padding:12px 0; background:transparent; border:none; box-shadow:none; width:100vw; display:flex; justify-content:center;">
+    <div style="display:flex; flex-direction:row; justify-content:center; align-items:center; gap:20px; padding:6px 60px; border-radius:16px; background:#fff; box-shadow:0 2px 16px rgba(0,0,0,0.12); width:fit-content; border:2px solid #f1f3f6; margin-left:-180px;">
+        <button onclick="start('device')">Start Device Transcription</button>
+        <button class="stop" onclick="stop('device')">Stop Device Transcription</button>
+        <button onclick="start('mic')">Start Mic Transcription</button>
+        <button class="stop" onclick="stop('mic')">Stop Mic Transcription</button>
+        <button class="stop" style="margin-left:18px;background:#222;" onclick="encerrarApp()">Encerrar aplicação</button>
+    </div>
+</div>
+    <!-- Área principal dos chats -->
+    <div id="main-chats-wrapper" style="display:flex; flex-direction:row; width:100vw; height:calc(100vh - 110px); margin-top:110px; gap:32px; justify-content:center; align-items:stretch;">
+        <!-- Sugestões Chat UI -->
+        <div id="sugestoes-chat-container" style="position:static; width:48vw; min-width:340px; max-width:700px; height:100%; background:#fff; border-radius:18px; box-shadow:0 4px 24px rgba(0,0,0,0.09); border:1px solid #f1f3f6; display:flex; flex-direction:column;">
+            <div id="sugestoes-chat-messages" style="flex:1; overflow-y:auto; padding:28px 22px 18px 22px; background:#f9fafb;"></div>
+        </div>
+        <!-- Chatbox UI -->
+        <div id="chatbox-container" style="position:static; width:48vw; min-width:340px; max-width:700px; height:100%; background:#fff; border-radius:18px; box-shadow:0 4px 24px rgba(0,0,0,0.09); border:1px solid #f1f3f6; display:flex; flex-direction:column;">
+            <div id="chatbox-messages" style="flex:1; overflow-y:auto; padding:28px 22px 18px 22px; border-bottom:1px solid #f1f3f6; background:#f9fafb;"></div>
+            <form id="chatbox-form" autocomplete="off" style="display:flex; padding:18px; background:#fff; border-radius:0 0 18px 18px;">
+                <input id="chatbox-input" type="text" placeholder="Digite sua pergunta..." required style="flex:1; padding:12px 16px; border-radius:8px; border:1px solid #e5e7eb; font-size:1.1rem; outline:none; margin-right:12px;" />
+                <button id="chatbox-send" type="submit" style="padding:12px 28px; border-radius:8px; border:none; background:#2563eb; color:#fff; cursor:pointer; font-size:1.1rem; font-weight:500;">Enviar</button>
+            </form>
+        </div>
+    </div>
+    <script>
+
+        let SESSION_UUID = null;
+        let BUCKET_UUID = null;
+
+        function showPanel() {
+            document.getElementById('panel').style.display = '';
+            document.getElementById('bucket-modal').style.display = 'none';
+            fetchSugestoes();
+            setInterval(fetchSugestoes, 120000);
+        }
+
+        async function fetchSessionUUID() {
+            try {
+                const res = await fetch('/session_uuid');
+                const data = await res.json();
+                SESSION_UUID = data.uuid;
+            } catch {
+                // fallback: generate random uuid if backend fails
+                SESSION_UUID = ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+                    (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+                );
+            }
+        }
+
+        // Modal logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('bucket-modal');
+            const btnNo = document.getElementById('bucket-no');
+            const btnYes = document.getElementById('bucket-yes');
+            const bucketListDiv = document.getElementById('bucket-list');
+
+            btnNo.onclick = async () => {
+                await fetchSessionUUID();
+                BUCKET_UUID = null;
+                showPanel();
+            };
+
+            btnYes.onclick = async () => {
+                btnNo.disabled = true;
+                btnYes.disabled = true;
+                bucketListDiv.innerHTML = '<div>Carregando buckets...</div>';
+                bucketListDiv.style.display = '';
+                try {
+                    const res = await fetch('https://n8n.erp24.pt/webhook/lista-buckets');
+                    const buckets = await res.json();
+                    if (Array.isArray(buckets) && buckets.length > 0) {
+                        bucketListDiv.innerHTML = '<div style="margin-bottom:8px;font-weight:500;">Selecione o bucket:</div>' +
+                            buckets.map(b => `<button style='width:100%;margin-bottom:8px;' onclick='selectBucket("${b.uuid}")'>${b.nome}</button>`).join('');
+                    } else {
+                        bucketListDiv.innerHTML = '<div>Nenhum bucket encontrado.</div>';
+                    }
+                } catch {
+                    bucketListDiv.innerHTML = '<div>Erro ao buscar buckets.</div>';
+                }
+            };
+        });
+
+        window.selectBucket = async function(uuid) {
+            BUCKET_UUID = uuid;
+            SESSION_UUID = uuid;
+            showPanel();
+        };
+
+        function fetchSugestoes() {
+            fetch('/sugestoes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ uuid: SESSION_UUID })
+            })
+            .then(res => res.text())
+            .then(text => {
+                const div = document.getElementById('sugestoes-chat-messages');
+                let displayText = text;
+                try {
+                    const data = JSON.parse(text);
+                    if (typeof data === 'object' && data.output) {
+                        displayText = data.output;
+                    }
+                } catch {}
+                div.innerHTML = `<div class='sugestao-msg'>${displayText}</div>`;
+                div.scrollTop = div.scrollHeight;
+            });
+        }
+        function start(mode) {
+            fetch('/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode, uuid: SESSION_UUID })
+            }).then(fetchSugestoes);
+        }
+        function stop(mode) {
+            fetch('/stop', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode, uuid: SESSION_UUID })
+            }).then(fetchSugestoes);
+        }
+
+        // --- Chatbox logic ---
+        const chatboxMessages = document.getElementById('chatbox-messages');
+        const chatboxForm = document.getElementById('chatbox-form');
+        const chatboxInput = document.getElementById('chatbox-input');
+
+        function appendMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + sender;
+            div.textContent = text;
+            chatboxMessages.appendChild(div);
+            chatboxMessages.scrollTop = chatboxMessages.scrollHeight;
+        }
+
+        chatboxForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const question = chatboxInput.value.trim();
+            if (!question) return;
+            // Adiciona a pergunta do usuário ao chat
+            appendMessage(question, 'user');
+            chatboxInput.value = '';
+            fetch('/chat_webhook', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, uuid: SESSION_UUID })
+            })
+            .then(res => res.text())
+            .then(answer => {
+                // Adiciona a resposta do bot ao chat
+                appendMessage(answer, 'bot');
+            })
+            .catch(() => {
+                appendMessage('Erro ao obter resposta do servidor.', 'bot');
+            });
+        });
+    // Função para encerrar aplicação
+    function encerrarApp() {
+        fetch('/shutdown', { method: 'POST' })
+            .then(() => {
+                alert('Aplicação encerrada!');
+                window.close();
+            })
+            .catch(() => {
+                alert('Erro ao encerrar aplicação.');
+            });
+    }
+    </script>
+</body>
+</html>

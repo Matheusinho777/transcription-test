@@ -1,0 +1,13 @@
+- Clique com o botão direito nessa pasta mesmo (live-streaming-starter-kit) e clique em "abrir no terminal"
+
+- Se for sua primeira vez rodando, rodar esse comando: .\setup.ps1
+
+- (Se for rodar posteriormente em outras vezes, utilizar esse comando): .\activate.ps1
+
+- Após esse processo inteiro terminar, rode esse comando: python app.py
+
+- E pronto, sua aplicação estará rodando na porta 5000 do seu pc, nesse endereço: http://127.0.0.1:5000
+
+- So copiar esse endereço e colocar em algum navegador seu (Microsoft Edge, Firefox, Google Chrome e etc)
+
+- Para encerrar a aplicação no terminal, tecle ctrl c (control c) e após isso você estará no (venv), para sair dele digite apenas exit que o terminal vai fechar corretamente
